@@ -1,0 +1,115 @@
+.button { padding-left: 10px; padding-right: 10px; }
+
+.textbox { width: 300px !important; }
+
+.title {
+	position: static;
+	margin: 0;
+	font-size: 24px;
+	font-weight: bold;
+	border-radius: 0;
+	border-width: 0;
+	box-shadow: none;
+}
+.container {
+	position: absolute;
+	top: 50px;
+	bottom: 20px;
+	margin: 0 auto;
+	padding: 0;
+	width: 500px;
+	text-align: center;
+	overflow: auto;
+}
+.overlay img { display: block; margin: 20px auto; }
+.overlay div {
+	position: absolute;
+	top: 50%;
+	bottom: auto;
+	left: 50%;
+	right: auto;
+	margin: -125px 0 0 -200px;
+	padding: 0 10px;
+	width: 380px;
+	height: 250px;
+	background-color: rgba(0,0,0,0.3);
+	border: 1px solid rgba(0,0,0,0.5);
+	font-weight: bold;
+	font-size: 24px;
+	color: #444;
+	text-align: center;
+	text-shadow: 1px 1px 3px #666, -1px -1px 3px #FFF, 1px 1px #666, -1px -1px #FFF;
+}
+.container p { padding-right: 10px; }
+.container ul { margin: 0; padding-right: 10px; width: calc(100% - 10px); }
+
+
+
+
+
+
+
+
+
+
+/* MOBILE */
+
+/* Smartphone (portrait and landscape) - CGA (320) to HVGA (480) */
+@media only screen 
+and (min-device-width: 320px) 
+and (max-device-width: 736px) {
+	.button { padding-left: 10px; padding-right: 10px; font-size: 18px; }
+}
+
+
+/* Smartphone (landscape) */
+@media only screen 
+and (max-device-width: 736px)
+and (orientation: landscape) {
+	.container { width: 100%; }
+	.container p { padding-left: 10px; }
+	.container ul { padding-left: 10px; width: calc(100% - 20px); }
+}
+
+
+/* Smartphone (portrait) */
+@media only screen 
+and (max-device-width: 736px)
+and (orientation: portrait) {
+	.container { width: 100% !important; }
+	.container p { padding-left: 10px; }
+	.container ul { padding-left: 10px; width: calc(100% - 20px); }
+}
+
+
+/* Tablet (portrait and landscape) - PAL (768) to PAL+ (1024) */
+@media only screen 
+and (min-device-width: 768px) 
+and (max-device-width: 1024px) {
+}
+
+
+/* Tablet (landscape) */
+@media only screen 
+and (min-device-width: 768px) 
+and (max-device-width: 1024px) 
+and (orientation: landscape) {
+}
+
+
+/* Tablet (portrait) */
+@media only screen 
+and (min-device-width: 768px) 
+and (max-device-width: 1024px) 
+and (orientation: portrait) {
+}
+
+
+/* Desktop/Laptop (landscape) - HD 720 (1280x720), Unnamed (1366x768), WXGA (1280x800) */
+/* Anything else - Unnamed (1440x900), Unnamed (1600x900), WSXGA+ (1680x1050), HD 1080 (1920x1080), WUXGA (1920x1200) */
+/* NOTE: we 'min-device-width > 736' so that cell phones aren't triggered */
+@media only screen 
+and (min-device-width: 737px)
+and (min-height: 720px) {
+}
+

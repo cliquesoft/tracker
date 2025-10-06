@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<head>
+	<title>Tracker [Report]</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="author" content="Dave Henderson">
+	<meta name="description" content="Bug Tracker">
+	<meta name="keywords" content="" />
+	<!-- http://stackoverflow.com/questions/49547/making-sure-a-web-page-is-not-cached-across-all-browsers -->
+	<meta http-equiv='Cache-Control' content='no-cache, no-store, must-revalidate' />
+	<meta http-equiv='Pragma' content='no-cache' />
+	<meta http-equiv='Expires' content='0' />
+	<!-- http://stackoverflow.com/questions/21738675/why-wont-my-viewport-tag-properly-use-device-width-no-zoom-on-most-mobile-dev -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+
+	<!-- https://www.favicon-generator.org/ -->
+	<link rel="icon" type="image/x-icon" href="home/${UN}/imgs/favicon.ico">
+	<link rel="shortcut icon" type="image/x-icon" href="home/${UN}/imgs/favicon.ico">
+
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._global.css">	<!-- WARNING: these two MUST come first!!! -->
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._module.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._popup.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._share.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker.report.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._formats.css">	<!-- WARNING: this MUST come last!!! -->
+
+
+	<script language="javascript" src="code/_ajax.js"></script>
+	<script language="javascript" src="code/_browser.js"></script>
+	<script language="javascript" src="code/_cookie.js"></script>
+	<script language="javascript" src="code/_popup.js"></script>
+	<script language="javascript" src="code/_share.js"></script>
+	<script language="javascript" src="code/_tabstrip.js"></script>
+	<script language="javascript" src="code/tracker.article.js"></script>
+	<script language="javascript" src="code/jQuery_3.4.1.js"></script>
+	<script language="javascript" src="data/config.js"></script>				<!-- WARNING: this MUST come below _cookie.js -->
+
+	<!-- ANALYTICS -->
+	<!-- add this in for your own site -->
+
+	<script language="javascript">
+	<!--
+
+	// for JavaScript specific to this page
+
+	function formLoad() {
+		loadArticle('req',document.location.href.substring(document.location.href.indexOf('=')+1),'report');
+
+		formLayout();
+	}
+
+
+	function formLayout() {
+		// set the background image size below
+		if (navigator.appName.indexOf("Microsoft") > -1) {
+			var iWinHeight=document.documentElement.clientHeight;
+			var iWinWidth=document.documentElement.clientWidth;
+		} else {
+			var iWinHeight=window.innerHeight;
+			var iWinWidth=window.innerWidth;
+		}
+
+		if (iWinHeight > iWinWidth) {						// we're in a portrait view
+			if (iWinHeight > iWinWidth)
+				{ var iSize=iWinHeight+'px'; }
+			else if (iWinHeight > iWinWidth)
+				{ var iSize=iWinWidth-20+'px'; }
+			var iTop=parseInt((iWinHeight - iWinWidth) / 2)+'px';
+			var iLeft='0px';
+
+		} else {
+			var iSize=iWinHeight+'px';
+			var iTop='0px';
+			var iLeft=parseInt((iWinWidth - iWinHeight) / 2)+'px';
+		}
+
+		document.getElementById('imgPage').style.height = iSize;
+		document.getElementById('imgPage').style.width = iSize;			// to maintain 4:1
+		document.getElementById('imgPage').style.top = iTop;
+		document.getElementById('imgPage').style.left = iLeft;
+	}
+
+	//-->
+	</script>
+</head>
+<body onLoad="formLoad();" onResize="formLayout();">
+
+
+<input type="hidden" id="hidSID" />					<!-- used to validate user submissions -->
+<input type="hidden" id="hidUsername" />				<!-- used to store the logged in username -->
+
+<div id="divOverlay" class="overlay"></div>				<!-- this is to "blackout" the background for "popups" -->
+<div id="divPopup"></div>
+<div id="divBalloon" onClick="$(this).fadeOut('slow');"></div>
+<img id="imgPage" src="home/${UN}/imgs/tracker.bg.svg" />
+
+
+<div id='divPage' class='page'>
+	<div class='actions'><img src='home/${UN}/imgs/tracker.share.png' title="Share this article" onClick="showShare('req','website','','RE'+document.location.href.substring(document.location.href.indexOf('=')+1),document.location.href);" /><img src='home/${UN}/imgs/tracker.printer.png' title="Print this article" onClick="window.print();" /></div>
+	<h1>Loading...</h1>
+	<h3>Loading...</h3>
+
+	<table id='tblProject' class='dates'>
+		<tr><td>Created</td><td>&nbsp;</td><td>Project</td><td>&nbsp;</td></tr>
+		<tr><td>Author</td><td>&nbsp;</td><td>Extension</td><td>&nbsp;</td></tr>
+		<tr><td>Updated</td><td>&nbsp;</td><td>Type</td><td>&nbsp;</td></tr>
+		<tr><td>Amended</td><td>&nbsp;</td><td>Severity</td><td>&nbsp;</td></tr>
+		<tr><td>Assigned</td><td>&nbsp;</td><td>Status</td><td>&nbsp;</td></tr>
+	</table>
+
+	<ul id='ulAffected' class='affected'>
+		<li class='Title'>Affected
+	</ul>
+
+	<table id='tblReferences' class='references'>
+		<tr class='Title'><td colspan='2'>References</td></tr>
+	</table>
+
+
+	<ul id='ulTabs'>
+		<li class='liTab liSel' rel='divArticle' onClick="adjTabs('ulTabs','liTab','liSel',this,'');">Article</li> &bull;
+		<li class='liTab' rel='divDiscussion' onClick="adjTabs('ulTabs','liTab','liSel',this,'');">Discussion</li> &bull;
+		<li class='liTab' rel='divEngineering' onClick="adjTabs('ulTabs','liTab','liSel',this,'');">Engineering</li>
+<!--
+		 &bull;
+		<li class='liTab' rel='divHistory' onClick="adjTabs('ulTabs','liTab','liSel',this,'');">History</li>
+-->
+	</ul>
+
+	<div id='divArticle'>
+		<h4>Summary</h4>
+		<div id='divSummary'></div>
+
+
+		<h4>Cause</h4>
+		<div id='divCause'></div>
+
+
+		<h4>Resolution</h4>
+		<div id='divResolution'></div>
+
+
+		<h4>Workaround(s)</h4>
+		<div id='divWorkaround'></div>
+	</div>
+
+	<div id='divDiscussion' class='social'></div>
+
+	<div id='divEngineering' class='social'></div>
+
+	<div id='divHistory' class='social'>
+		<table>
+			<tr><th>Date</th><th>Updated By</th><th>Category</th><th>Old Value</th><th>New Value</th></tr>
+			<tr><td>2019-07-18</td><td>Daveta</td><td>Project Version</td><td>1.2.5</td><td>1.2.6</td></tr>
+			<tr><td>2019-07-18</td><td>Daveta</td><td>Extension</td><td>−</td><td>two</td></tr>
+			<tr><td>2019-07-18</td><td>Daveta</td><td>Extension</td><td>two</td><td>one</td></tr>
+			<tr><td>2019-07-19</td><td>Daveta</td><td>Assigned</td><td>Unassigned</td><td>Daveta</td></tr>
+			<tr><td>2019-07-19</td><td>Daveta</td><td>Assigned</td><td>Daveta</td><td>Unassigned</td></tr>
+			<tr><td>2019-07-19</td><td>Daveta</td><td>Assigned</td><td>Unassigned</td><td>Daveta</td></tr>
+		</table>
+	</div>
+</div>
+
+
+</body>
+</html>
+

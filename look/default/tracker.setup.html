@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+	<title>Tracker [Setup]</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="author" content="Dave Henderson">
+	<meta name="description" content="Bug Tracker">
+	<meta name="keywords" content="" />
+	<!-- http://stackoverflow.com/questions/49547/making-sure-a-web-page-is-not-cached-across-all-browsers -->
+	<meta http-equiv='Cache-Control' content='no-cache, no-store, must-revalidate' />
+	<meta http-equiv='Pragma' content='no-cache' />
+	<meta http-equiv='Expires' content='0' />
+	<!-- http://stackoverflow.com/questions/21738675/why-wont-my-viewport-tag-properly-use-device-width-no-zoom-on-most-mobile-dev -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+
+	<!-- https://www.favicon-generator.org/ -->
+	<link rel="icon" type="image/x-icon" href="home/${UN}/imgs/favicon.ico">
+	<link rel="shortcut icon" type="image/x-icon" href="home/${UN}/imgs/favicon.ico">
+
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._global.css">	<!-- WARNING: these two MUST come first!!! -->
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._module.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._popup.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker.setup.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._formats.css">	<!-- WARNING: this MUST come last!!! -->
+
+
+	<script language="javascript" src="code/_ajax.js"></script>
+	<script language="javascript" src="code/_browser.js"></script>
+	<script language="javascript" src="code/_cookie.js"></script>
+	<script language="javascript" src="code/_global.js"></script>
+	<script language="javascript" src="code/_listbox.js"></script>
+	<script language="javascript" src="code/_popup.js"></script>
+	<script language="javascript" src="code/tracker.setup.js"></script>
+	<script language="javascript" src="code/jQuery_3.4.1.js"></script>
+	<!-- <script language="javascript" src="data/config.js"></script>			     WARNING: this will not have been created yet! -->
+
+	<!-- ANALYTICS -->
+	<!-- add this in for your own site -->
+
+	<script language="javascript">
+	<!--
+
+	var gbl_uriProject = '';				// define this since config.js is not yet setup
+	var initFunction=0;					// used by checkFile()
+
+
+	// for JavaScript specific to this page
+
+
+	function formLoad() {
+		document.getElementById('hidSID').value = '';
+		document.getElementById('hidUsername').value = 'guest';
+
+		isMobile();
+		formLayout();
+	}
+
+	function formLayout() {
+	// make form changes if the user is on a mobile device
+		if (Mobile) {
+			document.getElementById('liSocialToggle').innerHTML = '';	// removed the Social link (which should only be shown on desktops)
+			document.getElementById('liModuleClose').innerHTML = '';	// removes the 'X' from showing in the 'Status' bar (which should only be shown on desktops)
+			document.getElementById('ulSidebar').style.width = (parseInt($(window).height()) - 2) + 'px';
+			return true;							// no reason to process the below background image manipulation since it's hidden now!
+		}
+
+		// set the background image size below
+		var iWinHeight = $(window).height();
+		var iWinWidth = $(window).width();
+		var iDocHeight = $(document).height();
+		var iDocWidth = $(document).width();
+
+		if (iDocHeight > iWinWidth) {						// we're in a portrait view
+			var iTop = parseInt((iWinHeight - iWinWidth) / 2)+'px';
+			var iLeft = '0px';
+
+			if (iWinHeight > iWinWidth) { var iSize = iWinHeight+'px'; }
+			else if (iDocHeight > iWinWidth) { var iSize = iWinWidth-20+'px'; }
+		} else {								// we're in a landscape view
+			var iSize = iDocHeight+'px';
+			var iTop = '0px';
+			var iLeft = parseInt((iWinWidth - iDocHeight) / 2)+'px';
+		}
+
+		document.getElementById('imgPage').style.height = iSize;
+		document.getElementById('imgPage').style.width = iSize;			// to maintain 4:1
+		document.getElementById('imgPage').style.top = iTop;
+		document.getElementById('imgPage').style.left = iLeft;
+	}
+
+	//-->
+	</script>
+</head>
+<body onLoad="formLoad();" onResize="formLayout();">
+
+
+<input type="hidden" id="hidSID" />					<!-- used to validate user submissions -->
+<input type="hidden" id="hidUsername" />				<!-- used to store the logged in username -->
+<input type="hidden" id="hidDecrypt" />					<!-- used to store the decryption string -->
+
+<div id="divOverlay" class="overlay">					<!-- this is to "blackout" the background for "popups" -->
+	<div>
+		<img src="home/${UN}/imgs/tracker.loading.gif" />
+		Please be patient while the software is being installed...
+	</div>
+</div>
+<div id="divPopup"></div>
+<div id="divBalloon" onClick="$(this).fadeOut('slow');"></div>
+<img id="imgPage" src="home/${UN}/imgs/tracker.bg.svg" />
+
+
+<div id="divBody">
+	<div class="title">Software Installation</div>
+	<div class="container">
+		<p>
+			Welcome and thanks for taking an interest in this project! This wizard is designed to be a
+			quick and simple way to install the software while allowing its configuration to take place
+			from within the software itself, once this process has been completed. In the event that any
+			of the parameters below are not easily understood, our staff has added helpful tips that can
+			be shown by holding the mouse cursor over any item below. More indepth information can be
+			found by visiting our <a href="http://wiki.cliquesoft.org/index.php?title=Tracker#Installation" target='_blank'>wiki
+			page</a> for this project with additional assistence available using our <a href="http://forums.cliquesoft.org" target='_blank'>forums</a>.
+			Of course if you have a technical support contract, feel free to contact our staff via phone or email!
+		</p>
+		<form action="" id="formInstall">
+			<ul class='ulCol'>
+				<li>&nbsp;
+				<li><h1>General</h1>
+				<li><label>No Reply Name</label><input type="textbox" id="txtNoReplyName" class="textbox OFTextbox" maxlength='64' title="The value used as the 'no reply' name for automated system messages that shouldn't have any reply capabilities" onBlur="validate(this,null,'[^a-zA-Z0-9 _\-]','No Reply Name',1);" />
+				<li class="liSub"><label>Email</label><input type="textbox" id="txtNoReplyEmail" class="textbox OFTextbox" maxlength='128' title="The value used as the 'no reply' email address for automated system messages that shouldn't have any reply capabilities" onBlur="validate(this,null,'[^a-zA-Z0-9\.@_\-]','No Reply Email',1);" />
+				<li><label>Hacker Name</label><input type="textbox" id="txtHackersName" class="textbox OFTextbox" maxlength='64' title="The value used as the name for automated system messages directed to your project developers" onBlur="validate(this,null,'[^a-zA-Z0-9 _\-]','Hacker Name',1);" />
+				<li class="liSub"><label>Email</label><input type="textbox" id="txtHackersEmail" class="textbox OFTextbox" maxlength='128' title="The value used as the email address for automated system messages directed to your project developers" onBlur="validate(this,null,'[^a-zA-Z0-9\.@_\-]','Hacker Email',1);" />
+				<li><label>Cracker Name</label><input type="textbox" id="txtCrackersName" class="textbox OFTextbox" maxlength='64' title="The value used as the name for automated system messages directed to your project support staff handling suspected malicious activity" onBlur="validate(this,null,'[^a-zA-Z0-9 _\-]','Cracker Name',1);" />
+				<li class="liSub"><label>Email</label><input type="textbox" id="txtCrackersEmail" class="textbox OFTextbox" maxlength='128' title="The value used as the email address for automated system messages directed to your project support staff handling suspected malicious activity" onBlur="validate(this,null,'[^a-zA-Z0-9\.@_\-]','Cracker Email',1);" />
+				<li>&nbsp;
+				<li><label>Terms URI</label><input type="textbox" id="txtTermsURI" class="textbox OFTextbox" maxlength='128' placeholder="https://" title="The URI to your terms and conditions for uploading files using this interface" onBlur="validate(this,null,'[^a-zA-Z0-9%?&\/=:\._\-]','Terms URI',1);" />
+				<li><label>Wiki URI</label><input type="textbox" id="txtWikiURI" class="textbox OFTextbox" maxlength='128' placeholder="https://" title="The URI to the wiki containing your projects" onBlur="validate(this,null,'[^a-zA-Z0-9%?&\/=:\._\-]','Wiki URI',1);" />
+				<li><label>Allow Anonymous Posting of Issues</label><select id="cmbAnonIssues" size="1" class="combobox OTCombobox" title="Whether or not the users should be able to post issues anonymously"><option value="true">Yes</option><option value="false">No</option></select>
+				<li><label>Enable the use of captchas</label><select id="cmbCaptchas" size="1" class="combobox OTCombobox" title="Whether or not captchas should be used to interact with the software"><option value="true">Yes</option><option value="false">No</option></select>
+				<li><label>Hosting as a service for others</label><select id="cmbHosted" size="1" class="combobox OTCombobox" title="Whether or not this software is being hosted as a service to customers"><option value="true">Yes</option><option value="false">No</option></select>
+				<li>&nbsp;
+				<li><h1>SQL Server</h1>
+				<li><label>Host</label><input type="textbox" id="txtAppSQLHost" class="textbox OFTextbox" maxlength='128' title="The full URI for the SQL server" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Database Host',1);" />
+				<li><label>Database</label><input type="textbox" id="txtAppSQLName" class="textbox OFTextbox" maxlength='32' title="The name of the database storing the data" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Database Name',1);" />
+				<li><label>Username (RO)</label><input type="textbox" id="txtAppSQLUserRO" class="textbox OFTextbox" maxlength='32' title="The username to access the database with readonly permissions" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Database Username (RO)',1);" />
+				<li><label>Password (RO)</label><input type="password" id="txtAppSQLPassRO" class="textbox OFTextbox" maxlength='32' title="The password to access the database with readonly permissions" onBlur="validate(this,null,'![=<>;]','Database Password (RO)',1);" />
+				<li><label>Username (RW)</label><input type="textbox" id="txtAppSQLUserRW" class="textbox OFTextbox" maxlength='32' title="The username to access the database with read/write permissions" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Database Username (RW)',1);" />
+				<li><label>Password (RW)</label><input type="password" id="txtAppSQLPassRW" class="textbox OFTextbox" maxlength='32' title="The password to access the database with read/write permissions" onBlur="validate(this,null,'![=<>;]','Database Password (RW)',1);" />
+				<li>&nbsp;
+				<li><h1>SQL Tables</h1>
+				<li><label>Table Prefix</label><input type="textbox" id="txtAppSQLPrefix" class="textbox OFTextbox" maxlength='32' title="The prefix to apply to the DB tables used by this software" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Table Prefix',1);" />
+				<li><label>User Table</label><input type="textbox" id="txtAppSQLTable" class="textbox OFTextbox" maxlength='32' title="The optional name of an existing DB table containing your user accounts" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','User Table',1);" onKeyUp="install('check');" />
+				<li>&nbsp;
+				<li><h1>DB Mappings</h1>
+				<li><label>First Name</label><input type="textbox" id="txtAppSQLFirst" class="textbox OFTextbox disabled" maxlength='32' disabled title="The existing DB field name containing the users first name" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped First Name',1);" />
+				<li><label>Last Name</label><input type="textbox" id="txtAppSQLLast" class="textbox OFTextbox disabled" maxlength='32' disabled title="The existing DB field name containing the users last name" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Last Name',1);" />
+				<li><label>Alias</label><input type="textbox" id="txtAppSQLAlias" class="textbox OFTextbox disabled" maxlength='32' disabled title="The existing DB field name containing the users alias" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Alias',1);" />
+				<li><label>Username</label><input type="textbox" id="txtAppSQLUsername" class="textbox OFTextbox disabled" maxlength='32' disabled title="The existing DB field name containing the users username" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Username',1);" />
+				<li><label>Email</label><input type="textbox" id="txtAppSQLEmail" class="textbox OFTextbox disabled" maxlength='32' disabled title="The existing DB field name containing the users email address" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Email',1);" />
+				<li><label>User ID</label><input type="textbox" id="txtAppSQLUID" class="textbox OFTextbox disabled" maxlength='32' disabled title="The existing DB field name containing the user account primary key" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped UID',1);" />
+				<li><label>Session ID</label><input type="textbox" id="txtAppSQLSID" class="textbox OFTextbox disabled" maxlength='32' disabled title="The existing DB field name containing the user session id(s)" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped SID',1);" />
+				<li>&nbsp;
+<!-- Associate a checkbox with a label: http://stackoverflow.com/questions/6293588/how-to-create-an-html-checkbox-with-a-clickable-label -->
+				<li>
+<!-- VER2				<label><input type='checkbox' id='chkPreinstalled' class='checkbox' />The config files already exist from a prior install</label> -->
+					<input type='button' id='btnInstall' value='Install' class='button' title="Install the software using the above values" onClick="install('req');" />
+			</ul>
+		</form>
+	</div>
+</div>
+
+
+</body>
+</html>

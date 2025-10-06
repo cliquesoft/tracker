@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<head>
+	<title>Tracker [Issue]</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="author" content="Dave Henderson">
+	<meta name="description" content="Bug Tracker">
+	<meta name="keywords" content="" />
+	<!-- http://stackoverflow.com/questions/49547/making-sure-a-web-page-is-not-cached-across-all-browsers -->
+	<meta http-equiv='Cache-Control' content='no-cache, no-store, must-revalidate' />
+	<meta http-equiv='Pragma' content='no-cache' />
+	<meta http-equiv='Expires' content='0' />
+	<!-- http://stackoverflow.com/questions/21738675/why-wont-my-viewport-tag-properly-use-device-width-no-zoom-on-most-mobile-dev -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+
+	<!-- https://www.favicon-generator.org/ -->
+	<link rel="icon" type="image/x-icon" href="home/${UN}/imgs/favicon.ico">
+	<link rel="shortcut icon" type="image/x-icon" href="home/${UN}/imgs/favicon.ico">
+
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._global.css">	<!-- WARNING: these two MUST come first!!! -->
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._module.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._calendar.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._filedrop.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._popup.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._login.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._share.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker.account.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker.issue.css">
+	<link rel="stylesheet" type="text/css" href="home/${UN}/look/tracker._formats.css">	<!-- WARNING: this MUST come last!!! -->
+
+
+	<script language="javascript" src="code/_ajax.js"></script>
+	<script language="javascript" src="code/_browser.js"></script>
+	<script language="javascript" src="code/_calendar.js"></script>
+	<script language="javascript" src="code/_captcha.js"></script>
+	<script language="javascript" src="code/_cookie.js"></script>
+	<script language="javascript" src="code/_filedrop.js"></script>
+	<script language="javascript" src="code/_global.js"></script>
+	<script language="javascript" src="code/_listbox.js"></script>
+	<script language="javascript" src="code/_login.js"></script>
+	<script language="javascript" src="code/_logout.js"></script>
+	<script language="javascript" src="code/_popup.js"></script>
+	<script language="javascript" src="code/_search.js"></script>
+	<script language="javascript" src="code/_share.js"></script>
+	<script language="javascript" src="code/_tabstrip.js"></script>
+	<script language="javascript" src="code/tracker.account.js"></script>
+	<script language="javascript" src="code/tracker.issue.js"></script>
+	<script language="javascript" src="code/tracker.js"></script>
+	<script language="javascript" src="code/jQuery_3.4.1.js"></script>
+	<script language="javascript" src="code/jQuery.filedrop_2014.12.19.js"></script>
+	<script language="javascript" src="data/config.js"></script>				<!-- WARNING: this MUST come below _cookie.js -->
+
+	<!-- ANALYTICS -->
+	<!-- add this in for your own site -->
+
+	<script language="javascript">
+	<!--
+
+	var Screens = new Array('Dashboard');			// stores all the opened screens referenced by the footer module icons
+	var Category='Discussion';				// the tab currently being viewed (to be used with addUpload())
+	var Path = '';						// the variable extension portion of the path
+
+
+	// for JavaScript specific to this page
+
+	function formLoad() {
+//delCookie('balloons_issue','/');
+//delCookie('noballoons','/');
+		// used to have permanence with logins using cookies via JS
+		document.getElementById('hidSID').value = getCookie('SID');
+		document.getElementById('hidUsername').value = getCookie('username');
+
+		document.getElementById('sStatus_Dashboard').selectedIndex = 1;					// set a default value
+		if (document.getElementById('hidSID').value != '') {
+			switchBtns('ulButtons_Dashboard','Save',"saveDetails('req',document.getElementById('lblIssue').innerHTML);");
+
+			document.getElementById('liUserAccount').innerHTML = getCookie('first');
+
+			document.getElementById('sStatus_Dashboard').options[0].text = "Logged In";		// update the 'Status' listbox values to reflect an accurate login state
+			document.getElementById('sStatus_Dashboard').options[1].text = "Logout";
+			document.getElementById('sStatus_Dashboard').selectedIndex = 0;
+		}
+
+		isMobile();
+		parseURI();
+
+		if (URI['i'] == '') {
+			alert("An issue has not been selected from the parent window, so no information is available.");
+		} else {
+			loadProjects('req');									// load the projects list and the details section
+			initDiscussion('req', URI['i']);
+			initEngineering('req', URI['i']);
+			initResolution('req', URI['i']);
+			// NOTE: the callback function enables multiple back-to-back click-to-upload
+			initFileDrop('dropbox','','','data/issues/'+URI['i']+'/','@Path',1,function(){initFileDrop('dropbox','','','data/issues/'+URI['i']+'/','@Path',1);});
+		}
+
+		formLayout();
+
+		if (! getCookie('balloons_issue')) {								// if the cookie doesn't exist, then...
+			setCookie('balloons_issue', '1', new Date('January 1, 2025 00:01:00'), '/');		// create the cookie if it doesn't exist!	WARNING: this prevented a bug if the default.html balloons didn't get clicked through to create a cookie before other screens/siders were opened
+			showBalloons(1);									//    we need to show all the current balloons!
+		} else {											// otherwise at least some balloons have been shown, but there could be more!
+			var iBalloons = parseInt(getCookie('balloons_issue'));
+			if (iBalloons < 4) { showBalloons(iBalloons+1); }
+		}
+
+		$(document).ready(function() {
+			$("#txtDiscussion").keydown(function(e) {						// enables the tab key in the thread message box
+				if(e.keyCode === 9) { // tab was pressed
+					// get caret position/selection
+					var start = this.selectionStart;
+					var end = this.selectionEnd;
+
+					var $this = $(this);
+					var value = $this.val();
+
+					// set textarea value to: text before caret + tab + text after caret
+					$this.val(value.substring(0, start) + "\\t" + value.substring(end));
+
+					// put caret at right position again (add one for the tab)
+					this.selectionStart = this.selectionEnd = start + 1;
+
+					// prevent the focus lose
+					e.preventDefault();
+				}
+			});
+			(function($){				// create a custom function to dynamically size the reply textarea for email threads
+				$.fn.hasScrollBar = function() {return this.get(0).scrollHeight > this.innerHeight();}
+			})(jQuery);
+
+			if (Mobile) {
+				$('#lblTitle').on('click', function() {
+					if (document.getElementById('divDetails').style.display != 'none') {
+						document.getElementById('divDetails').style.display = 'none';
+						document.getElementById('divTabs').style.display = 'block';
+						document.getElementById('divConversations').style.display = 'block';
+					} else {
+						document.getElementById('divDetails').style.display = 'block';
+						document.getElementById('divTabs').style.display = 'none';
+						document.getElementById('divConversations').style.display = 'none';
+					}
+				});
+			} else {
+				$('#lblTitle').on('click', function() {
+					// only toggle the 'Details' if they are shown, but not the upload screen; also do NOT toggle if the title is clicked while the uploads div is showing
+					if (document.getElementById('dropbox').style.display == 'none' || document.getElementById('dropbox').style.display == '')
+						{ $('#divDetails').slideToggle('slow'); }
+					// toggle if the dropbox is showing
+					else if (document.getElementById('dropbox').style.display == 'block')
+						{ $('#dropbox').slideToggle('slow'); }
+
+					if (document.getElementById('divTabs').style.display != 'none') {		// if the tabs are currently shown, then no upload screen is shown, so move it up/down
+						$('#divTabs').animate({
+							top: parseInt($('#divTabs').css('top').replace("px","")) > 3 ? 3 : 373
+						}, { duration: 'slow' });
+						$('#ulButtons_Dashboard').toggle('slow');				//   show/hide the 'Save' button if the upload screen is hidden/shown
+					} else { $('#divTabs').show('slow'); }						// otherwise we need to show the tabs again because the upload screen was closed
+
+					$('#divConversations').animate({
+						top: parseInt($('#divConversations').css('top').replace("px","")) > 0 ? 0 : 370
+					}, { duration: 'slow' });
+				});
+
+				setTimeout("document.getElementById('lblTitle').click()",2000);
+			}
+		});
+	}
+
+
+	function formLayout() {
+		if (Mobile) {
+			document.getElementById('liSocialToggle').innerHTML = '';	// removed the Social link (which should only be shown on desktops)
+			document.getElementById('liModuleClose').innerHTML = '';	// removes the 'X' from showing in the 'Status' bar (which should only be shown on desktops)
+			document.getElementById('ulSidebar').style.width = (parseInt($(window).height()) - 2) + 'px';
+			return true;							// no reason to process the below background image manipulation since it's hidden now!
+		}
+
+		// set the background image size below
+		var iWinHeight = $(window).height();
+		var iWinWidth = $(window).width();
+		var iDocHeight = $(document).height();
+		var iDocWidth = $(document).width();
+
+		if (iDocHeight > iWinWidth) {						// we're in a portrait view
+			var iTop = parseInt((iWinHeight - iWinWidth) / 2)+'px';
+			var iLeft = '0px';
+
+			if (iWinHeight > iWinWidth) { var iSize = iWinHeight+'px'; }
+			else if (iDocHeight > iWinWidth) { var iSize = iWinWidth-20+'px'; }
+		} else {								// we're in a landscape view
+			var iSize = iDocHeight+'px';
+			var iTop = '0px';
+			var iLeft = parseInt((iWinWidth - iDocHeight) / 2)+'px';
+		}
+
+		document.getElementById('imgPage').style.height = iSize;
+		document.getElementById('imgPage').style.width = iSize;			// to maintain 4:1
+		document.getElementById('imgPage').style.top = iTop;
+		document.getElementById('imgPage').style.left = iLeft;
+	}
+
+
+	function showBalloons(intStep) {
+	// controls if the 'welcome' balloons should be shown to a new user
+		if (Mobile == 1 || getCookie('noballoons')) { return true; }		// don't process any popups on mobile devices -OR- if the user selected not to show any balloons
+
+		var balloon = document.getElementById('divBalloon');
+
+		if (intStep == -1) {
+			balloon.style.display='none';														// hide the next balloon from appearing
+			setCookie('noballoons', '1', new Date('January 1, 2025 00:01:00'), '/');								// indicate the user does not want to show the balloons
+			showBalloons(0);															// set the cookie value as if they had all been displayed
+			return true;
+
+		} else if (intStep == 0) {			// blank out all the prior config parameters
+			balloon.className='';
+			balloon.style.left = 'auto';
+			balloon.style.right = 'auto';
+			balloon.style.top = 'auto';
+			balloon.style.bottom = 'auto';
+			balloon.style.marginLeft = 0;
+			balloon.style.marginTop = 0;
+			balloon.innerHTML = "";
+			balloon.setAttribute("onclick", "$(this).fadeOut('slow');");
+
+			setCookie('balloons_issue', '4', null, '/');		// prevent the initial balloons from showing any longer by setting a cookie
+			return true;
+		} else if (intStep == 1) {
+			balloon.className='balloonTL';
+			balloon.style.left = '50%';
+			balloon.style.right = 'auto';
+			balloon.style.top = '64px';
+			balloon.style.bottom = 'auto';
+			balloon.innerHTML = "In order to give as much viewable space as possible to the conversations, the section containing the issues' history is hidden by default. To toggle it from showing or not, click the title. You will then be able to see all of the changes that have been made and by whom.<br /><br /><center><input type='button' value=\"I've Read Them\" class='button TQButton' onClick=\"showBalloons(-1);\" /></center><br />";
+			balloon.setAttribute("onclick", "$(this).fadeOut('slow',function(){showBalloons(2)});");
+		} else if (intStep == 2) {
+			balloon.className='balloonTL';
+			balloon.style.left = 'calc(50% - 480px)';
+			balloon.style.top = '140px';
+			balloon.innerHTML = "The \"Discussion\" tab is designed to have the general public, or allowed users, discuss the issue so that the proper department, group, or person can identify the issue at hand. This section can also allow file uploads that include logs, pictures, or other data to help isolate the issue.";
+			balloon.setAttribute("onclick", "$(this).fadeOut('slow',function(){showBalloons(3)});");
+		} else if (intStep == 3) {
+			adjTabs2('liSel','liTab','divSrc',1,'');
+			balloon.className='balloonTL';
+			balloon.style.left = 'calc(50% - 385px)';
+			balloon.innerHTML = "Similar to the \"Discussion\" tab, this one is designed for the engineers, or people tasked with resolving the problem, so they have an area where they can discuss and/or document what needs to be performed. Like the preceeding tab, file uploads are allowed with the latest post as well.";
+			balloon.setAttribute("onclick", "$(this).fadeOut('slow',function(){showBalloons(4)});");
+		} else if (intStep == 4) {
+			adjTabs2('liSel','liTab','divSrc',2,'');
+			balloon.className='balloonTL';
+			balloon.style.left = 'calc(50% - 295px)';
+			balloon.innerHTML = "Unlike the prior two tabs, this one enables the issue to be thoroughly documented which includes a resolution, optional workaround, items affected, and any references. This tab also includes the ability to link a knowledge base (KB) article or report that includes the conversations of the prior two tabs.";
+			balloon.setAttribute("onclick", "$(this).fadeOut('slow',function(){showBalloons(0)});");
+		}
+
+		balloon.style.display = 'block';
+	}
+
+	//-->
+	</script>
+</head>
+<body onLoad="formLoad();" onResize="formLayout();">
+
+
+<input type="hidden" id="hidSID" />					<!-- used to validate user submissions -->
+<input type="hidden" id="hidUsername" />				<!-- used to store the logged in username -->
+<input type="hidden" id="hidDecrypt" />					<!-- used to store the decryption string -->
+
+<div id="divOverlay" class="overlay"></div>				<!-- this is to "blackout" the background for "popups" -->
+<div id="divPopup"></div>
+<div id="divBalloon" onClick="$(this).fadeOut('slow');"></div>
+<img id="imgPage" src="home/${UN}/imgs/tracker.bg.svg" />
+
+<div id="divCalendar"><script type="text/javascript">writeCalendar(1,1);</script></div>
+
+
+<div class='page'>
+	<div class='sidebar'>
+		<ul id='ulSidebar'>
+			<li id='liSidebarClose'><img id='imgClose_Dashboard' src='home/${UN}/imgs/tracker.close_disabled.png' onClick='closeScrn();' />
+			<li onClick="$('#divHeader_Dashboard').toggle();"><label>Status</label>
+			<li onClick="document.getElementById('divOverlay').style.display='block';  for(var i=0; i<Screens.length; i++){ if(document.getElementById('div'+Screens[i]).style.display!='none'){document.getElementById('ulTabs_'+Screens[i]).style.display='block'; document.getElementById('ulButtons_'+Screens[i]).style.display='block'; break;} }"><label>Options</label>
+			<li onClick="document.getElementById('divOverlay').style.display='block'; document.getElementById('divFooter').style.display='block';"><label>Taskbar</label>
+		</ul>
+	</div>
+
+
+
+
+	<div id='divHeader_Dashboard' class='header'>
+		<ul id='ulControls2'>
+			<li id='liLoginStatus'><select id="sStatus_Dashboard" size="1" onChange="eval(this.options[this.selectedIndex].value);">
+				   <option value="showLogin('req');">Login</option>
+				   <option value="sendLogout('req');" selected>Logged Out</option>
+			    </select>
+			<li id='liModuleClose'><img id="imgClose_Dashboard" src="home/${UN}/imgs/tracker.close_disabled.png" onClick="closeScrn();" title="Close the currently viewed module" />
+		</ul>
+
+		<ul id="ulControls1">
+			<!-- WARNING: had to add additional 'if' in onClick due to FF still processing onClick calls for disabled objects -->
+			<li id='liSocialToggle'><img id="imgSocial_Dashboard" src="home/${UN}/imgs/tracker.social_disabled.png" onClick="if(this.disabled==false){adjPage('req','Social');}" title="Switch to the social interface of webBooks" disabled />
+			<li id='liUserAccount' onClick="showAccount('req');">Guest
+		</ul>
+	</div>
+
+
+
+
+	<div id='divContainer_Social' class='container'>
+		<div id='divSocial'>
+			<h1>Social</h1>
+		</div>
+
+		<div id='divProvider_Social' class='Body'><iframe id='ifProvider_Social' src="about:blank"></iframe></div>
+	</div>
+
+
+
+
+	<div id='divContainer_Desktop' class='container'>
+		<div id='divDashboard'>
+			<h1><label id="lblIssue">&nbsp;</label>: <label id="lblTitle">&nbsp;</label></h1>
+			<ul id='ulButtons_Dashboard' class='buttons'></ul>
+
+			<ul id='ulTabs_Dashboard' class='tabs'>
+				<li class='liTab' onClick="adjTabs('ulTabs_Dashboard','liTab','liSel',this); switchBtns('ulButtons_Dashboard'); switchTabs('divTabs_Dashboard',0,'https://wiki.cliquesoft.org/index.php?title=Tracker#ISSUE');" title='Help'>?
+				<li class='liTab liSel' onClick="adjTabs('ulTabs_Dashboard','liTab','liSel',this); switchBtns('ulButtons_Dashboard','Save',&quot;saveDetails('req',document.getElementById('lblIssue').innerHTML);&quot;); switchTabs('divTabs_Dashboard',1);">General
+			</ul>
+
+			<div id='divTabs_Dashboard0' class='Body'>
+				<iframe src="about:blank" onLoad="document.body.style.cursor='default';"></iframe>
+			</div>
+
+			<div id='divTabs_Dashboard1' class='Body'>
+				<div id="divDetails">
+					<form action='' id='formDetails'>
+					<ul class='ulCol'>
+						<li><label>Project</label><select id="cmbProject" size="1" class="listbox OFListbox"></select>
+						<li class="liSub"><label>Version</label><input type="textbox" id="txtProjectVer" maxlength="16" class="textbox OFTextbox" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Project Version',1);" />
+						<li><label>Extension</label><select id="cmbExtension" size="1" class="listbox OFListbox"></select>
+						<li class="liSub"><label>Version</label><input type="textbox" id="txtExtensionVer" maxlength="16" class="textbox OFTextbox" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Extension Version',1);" />
+						<li>&nbsp;
+<!--
+	Since the DB columns will all allow for NULL values, we MUST make sure the GUI does this checking for us!  The below object needs to have a value supplied.
+-->
+						<li><label>Device</label><select id="cmbDevice" size="1" class="listbox OFListbox">
+							<option value="Computer">Computer</option>
+							<option value="Tablet">Tablet</option>
+							<option value="Phone">Smartphone</option>
+							<option value="Other">Other</option>
+							<option value="All">All</option>
+						    </select>
+<!--
+	Since the DB columns will all allow for NULL values, we MUST make sure the GUI does this checking for us!  The below object needs to have a value supplied.
+-->
+						<li><label>OS</label><select id="cmbPlatform" size="1" class="listbox OFListbox">
+							<option value="Android">Android</option>
+							<option value="BSD">BSD</option>
+							<option value="iOS">iOS</option>
+							<option value="Linux">Linux</option>
+							<option value="MacOS">MacOS</option>
+							<option value="Windows">Windows</option>
+							<option value="Unix">Unix</option>
+							<option value="XiniX">XiniX</option>
+							<option value="Other">Other</option>
+							<option value="All">All</option>
+						    </select>
+						<li class="liSub"><label>Edition</label><input type="textbox" id="txtEdition" maxlength="32" class="textbox OFTextbox" onBlur="validate(this,null,'[^a-zA-Z0-9 \.\-]','Edition',1);" />		<!-- (XiniX) VE, (Mac) Lepord, (Windows) Home -->
+						<li class="liSub"><label>Version</label><input type="textbox" id="txtOSVer" maxlength="16" class="textbox OFTextbox" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Platform Version',1);" />
+						<li><label>Kernel</label><input type="textbox" id="txtKernelVer" maxlength="16" class="textbox OFTextbox" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Kernel Version',1);" />
+						<li>&nbsp;
+<!-- VER2 - add a 'Phase' option in here for use with charting/reports like the ones used on the CS website to track development progress -->
+<!--
+	Since the DB columns will all allow for NULL values, we MUST make sure the GUI does this checking for us!  The below object needs to have a value supplied.
+-->
+						<li><label>Type</label><select id="cmbType" size="1" class="listbox OFListbox">				<!-- bug, requested feature, planned feature, adjustment (to existing feature) -->
+							<option value="Adjustment">Adjustment</option>	<!-- adjustment to existing feature -->
+							<option value="Bug">Bug</option>
+							<option value="Feature">Feature Request</option>
+						    </select>
+<!--
+	Since the DB columns will all allow for NULL values, we MUST make sure the GUI does this checking for us!  The below object needs to have a value supplied.
+-->
+						<li><label>Status</label><select id="cmbStatus" size="1" class="listbox OFListbox">
+							<option value="unconfirmed">Unconfirmed</option>
+							<option value="confirmed">Confirmed</option>	<!-- "new" in bugzilla -->
+							<option value="resolved">Resolved / Completed</option>
+							<option value="verified">Verified</option>	<!-- for QA -->
+							<option value="reopened">Reopened</option>
+							<option value="duplicate">Duplicate</option>
+						    </select>
+<!--
+	Since the DB columns will all allow for NULL values, we MUST make sure the GUI does this checking for us!  The below object needs to have a value supplied.
+-->
+						<li><label>Severity</label><select id="cmbSeverity" size="1" class="listbox OFListbox">
+							<option value="Trivial">Trivial</option>
+							<option value="Minor">Minor</option>
+							<option value="Mediocre">Mediocre</option>
+							<option value="Major">Major</option>
+							<option value="Critical">Critical</option>
+							<option value="Blocker">Blocker</option>
+						    </select>
+						<li><label>Assigned</label><select id='lstMatches' size='10' class='listbox matches' onClick="selectMatch('hidAssigned','txtAssigned','lstMatches','');"></select><input type='hidden' id='hidAssigned' value='0' /><input type="textbox" id="txtAssigned" maxlength="96" class="textbox OFTextbox" value="" onClick="document.getElementById('lstMatches').style.display='none';" onKeyUp="if(event.keyCode==8 && this.value==''){clearAssigned(); return true;} else if(document.getElementById('hidAssigned').value=='0' && validate(this,event,'![=<>;]','',0)){search4Results('r',gbl_uriProject+'/code/_search.php','action=search&target=Accounts&key=alias','txtAssigned','lstMatches',0);}" onBlur="validate(this,null,'![=<>;]','Assigned',1);" />
+					</ul>
+					</form>
+
+					<div id="divHistory">
+						<table id="tblHeader" class="Header"><tr><th class="tdCol1">Date</th><th class="tdCol2">Updated By</th><th class="tdCol3">Category</th><th class="tdCol4">Old Value</th><th class="tdCol5">New Value</th></tr></table>
+						<div><table id="tblContent" class="Content"></table></div>
+					</div>
+				</div>
+
+				<div id='dropbox' class="dropbox" onClick="this.getElementsByClassName('fd-file')[0].click()">	<!-- NOTE: since the generated <file> is hidden, the onClick here triggers to upload -->
+					<img id="imgClose" src="home/${UN}/imgs/tracker.close.png" onClick="if(event.stopPropagation){event.stopPropagation();} event.cancelBubble=true; document.getElementById('lblTitle').click();" />
+					<span class="message">To upload, click this box or drag-and-drop files here from your file manager.</span>
+					<div class="multiple"><input type="checkbox" id="multiple" title="Checking this box will enable multiple file selections when uploading" onClick="if(event.stopPropagation){event.stopPropagation();} event.cancelBubble=true;" /></div>
+				</div>
+
+				<div id="divTabs" class="tabs">
+					<ul id="ulTabs">
+						<li id="liTab0" class="liTab liSel" title="Discussion of the issue including error messages, log contents, and pictures" onClick="adjTabs2('liSel','liTab','divSrc',0,'');">Discussion
+						<li id="liTab1" class="liTab" title="Engineering information to resolve the issue" onClick="adjTabs2('liSel','liTab','divSrc',1,'');">Engineering
+						<li id="liTab2" class="liTab" title="The formal resolution to this issue" onClick="adjTabs2('liSel','liTab','divSrc',2,'');">Resolution
+<!-- VER2 - perhaps add a "Participants" tab that allows people to contact any/selected/all members that participated in the above three tabs (opt-out option of course) -->
+					</ul>
+				</div>
+				<div id="divConversations" class="container">
+					<div id="divSrc0" class="divSrc"></div>
+					<div id="divSrc1" class="divSrc"></div>
+					<div id="divSrc2" class="divSrc"></div>
+				</div>
+			</div>
+		</div>
+
+
+		<div id='divAddons' style="display:none;">
+			<h1>Addons</h1>
+			<ul id='ulButtons_Addons' class='buttons fright'></ul>
+			<ul id='ulTabs_Addons' class='tabs'></ul>
+
+			<div id='divTabs_Addons0' class='Body' style='overflow: hidden;'>
+				<iframe id="ifAddons" allowtransparency="true" scrolling="auto" style="width: 100%; height: 100%; border-width: 0;"></iframe>
+			</div>
+		</div>
+
+
+		<div id='divBug' style="display:none;">
+			<h1>Report Bug</h1>
+			<ul id='ulButtons_Bug' class='buttons fright'></ul>
+			<ul id='ulTabs_Bug' class='tabs'></ul>
+
+			<div id='divTabs_Bug0' class='Body' style='overflow: hidden;'>
+				<iframe id="ifBug" allowtransparency="true" scrolling="auto" style="width: 100%; height: 100%; border-width: 0;"></iframe>
+			</div>
+		</div>
+
+
+		<div id='divFeature' style="display:none;">
+			<h1>Request Feature</h1>
+			<ul id='ulButtons_Feature' class='buttons fright'></ul>
+			<ul id='ulTabs_Feature' class='tabs'></ul>
+
+			<div id='divTabs_Feature0' class='Body' style='overflow: hidden;'>
+				<iframe id="ifFeature" allowtransparency="true" scrolling="auto" style="width: 100%; height: 100%; border-width: 0;"></iframe>
+			</div>
+		</div>
+	</div>
+
+
+
+
+	<div id='divFooter' class='footer'>
+		<ul id="ulOpened">
+			<li class='liTab liSel' id='liDashboard' onClick="switchScrn('Dashboard'); adjTabs('ulOpened','liTab','liSel',this);"><img id='imgDashboard' title="Dashboard" src="home/${UN}/imgs/tracker.module.dashboard.png" class="Screens" />
+		</ul>
+
+		<ul id="ulStatus">
+			<li class="liAction"><img src="home/${UN}/imgs/tracker.share.png" title="Share Project" onClick="showShare('req','person','','','');" />
+			<li class="liAction"><img src="home/${UN}/imgs/tracker.addons.png" title="Get Add-ons" onClick="showAddons('show');" />		<!-- showCSIO('Addons','https://www.cliquesoft.org#Addons'); -->
+			<li id="liStatus">&copy; 2014-<script>document.write(new Date().getFullYear());</script> <a href='https://www.cliquesoft.org/' target='_blank'>Cliquesoft</a>, All Rights Reserved.
+			<li class="liAction"><img src="home/${UN}/imgs/tracker.bug.png" title="Report Bug" onClick="showBug('show');" />		<!-- showCSIO('Bug','https://www.cliquesoft.org#Bug'); -->
+			<li class="liAction"><img src="home/${UN}/imgs/tracker.feature.png" title="Request Feature" onClick="showFeature('show');" />	<!-- showCSIO('Feature','https://www.cliquesoft.org#Feature'); -->
+		</ul>
+<!-- VER2 - use the below as a status section to display messages, with the below being the default value -->
+<!--		<p class='center'>&copy; 2014 <a href='https://www.digital-pipe.com/' target='_blank'>Digital Pipe Inc.</a> All Rights Reserved.</p> -->
+	</div>
+</div>
+
+
+</body>
+<!-- WARNING: this MUST come down here or we will have problems loading some of the functions in the tracker.issue.js file -->
+</html>
+

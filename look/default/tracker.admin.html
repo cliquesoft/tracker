@@ -1,0 +1,74 @@
+	<h1>Administration</h1>
+	<ul id='ulButtons_Admin' class='buttons'>
+		<li>&nbsp;
+	</ul>
+
+	<ul id='ulTabs_Admin' class='tabs'>
+		<li class='liTab' onClick="adjTabs('ulTabs_Admin','liTab','liSel',this); switchBtns('ulButtons_Admin'); switchTabs('divTabs_Admin',0,'http://wiki.cliquesoft.org/index.php?title=Tracker#ADMINISTRATION');" title='Help'>?
+		<li class='liTab liSel' onClick="adjTabs('ulTabs_Admin','liTab','liSel',this); switchTabs('divTabs_Admin',1);">General
+	</ul>
+
+
+	<div id='divTabs_Admin0' class='Body'>
+		<iframe src="about:blank" onLoad="document.body.style.cursor='default';"></iframe>
+	</div>
+
+
+	<div id='divTabs_Admin1' class='Body'>
+		<form action="" id="formSettings">
+			<ul id="ulSettings" class='ulCol'>
+				<li><span><input type="button" id="btnConfigSave" value="Save" class="button OTButton" title="Save" onClick="saveSettings('req');" /></span><h3>General</h3>
+				<li><label>No Reply Name</label><input type="textbox" id="txtNoReplyName" class="textbox OFTextbox" maxlength='64' title="The value used as the 'no reply' name for automated system messages that shouldn't have any reply capabilities" onBlur="validate(this,null,'[^a-zA-Z0-9 _\-]','No Reply Name',1);" />
+				<li class="liSub"><label>Email</label><input type="textbox" id="txtNoReplyEmail" class="textbox OFTextbox" maxlength='128' title="The value used as the 'no reply' email address for automated system messages that shouldn't have any reply capabilities" onBlur="validate(this,null,'[^a-zA-Z0-9\.@_\-]','No Reply Email',1);" />
+				<li><label>Hacker Name</label><input type="textbox" id="txtHackersName" class="textbox OFTextbox" maxlength='64' title="The value used as the name for automated system messages directed to your project developers" onBlur="validate(this,null,'[^a-zA-Z0-9 _\-]','Hacker Name',1);" />
+				<li class="liSub"><label>Email</label><input type="textbox" id="txtHackersEmail" class="textbox OFTextbox" maxlength='128' title="The value used as the email address for automated system messages directed to your project developers" onBlur="validate(this,null,'[^a-zA-Z0-9\.@_\-]','Hacker Email',1);" />
+				<li><label>Cracker Name</label><input type="textbox" id="txtCrackersName" class="textbox OFTextbox" maxlength='64' title="The value used as the name for automated system messages directed to your project support staff handling suspected malicious activity" onBlur="validate(this,null,'[^a-zA-Z0-9 _\-]','Cracker Name',1);" />
+				<li class="liSub"><label>Email</label><input type="textbox" id="txtCrackersEmail" class="textbox OFTextbox" maxlength='128' title="The value used as the email address for automated system messages directed to your project support staff handling suspected malicious activity" onBlur="validate(this,null,'[^a-zA-Z0-9\.@_\-]','Cracker Email',1);" />
+				<li>&nbsp;
+				<li><label>Terms URI</label><input type="textbox" id="txtTermsURI" class="textbox OFTextbox" maxlength='128' placeholder="https://" title="The URI to your terms and conditions for uploading files using this interface" onBlur="validate(this,null,'[^a-zA-Z0-9%?&\/=:\._\-]','Terms URI',1);" />
+				<li><label>Wiki URI</label><input type="textbox" id="txtWikiURI" class="textbox OFTextbox" maxlength='128' placeholder="https://" title="The URI to the wiki containing your projects" onBlur="validate(this,null,'[^a-zA-Z0-9%?&\/=:\._\-]','Wiki URI',1);" />
+				<li><label>Allow Anonymous Posting of Issues</label><select id="cmbAnonIssues" size="1" class="combobox OTCombobox" title="Whether or not the users should be able to post issues anonymously"><option value="true">Yes</option><option value="false">No</option></select>
+				<li><label>Enable the use of captchas</label><select id="cmbCaptchas" size="1" class="combobox OTCombobox" title="Whether or not captchas should be used to interact with the software"><option value="true">Yes</option><option value="false">No</option></select>
+				<li><label>Hosting as a service for others</label><select id="cmbHosted" size="1" class="combobox OTCombobox" title="Whether or not this software is being hosted as a service to customers"><option value="true">Yes</option><option value="false">No</option></select>
+				<li>&nbsp;
+				<li><h3>SQL Server</h3>
+				<li><label>Host</label><input type="textbox" id="txtAppSQLHost" class="textbox OFTextbox" maxlength='128' title="The full URI for the SQL server" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Database Host',1);" />
+				<li><label>Database</label><input type="textbox" id="txtAppSQLName" class="textbox OFTextbox" maxlength='32' title="The name of the database storing the data" onBlur="validate(this,null,'[^a-zA-Z0-9\._\-]','Database Name',1);" />
+				<li><label>Username (RO)</label><input type="textbox" id="txtAppSQLUserRO" class="textbox OFTextbox" maxlength='32' title="The username to access the database with readonly permissions" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Database Username (RO)',1);" />
+				<li><label>Password (RO)</label><input type="password" id="txtAppSQLPassRO" class="textbox OFTextbox" maxlength='32' title="The password to access the database with readonly permissions" onBlur="validate(this,null,'![=<>;]','Database Password (RO)',1);" />
+				<li><label>Username (RW)</label><input type="textbox" id="txtAppSQLUserRW" class="textbox OFTextbox" maxlength='32' title="The username to access the database with read/write permissions" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Database Username (RW)',1);" />
+				<li><label>Password (RW)</label><input type="password" id="txtAppSQLPassRW" class="textbox OFTextbox" maxlength='32' title="The password to access the database with read/write permissions" onBlur="validate(this,null,'![=<>;]','Database Password (RW)',1);" />
+				<li>&nbsp;
+				<li><h3>SQL Tables</h3>
+				<li><label>Table Prefix</label><input type="textbox" id="txtAppSQLPrefix" class="textbox OFTextbox" maxlength='32' title="The prefix to apply to the DB tables used by this software" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Table Prefix',1);" />
+				<li><label>User Table</label><input type="textbox" id="txtAppSQLTable" class="textbox OFTextbox" maxlength='32' title="The optional name of an existing DB table containing your user accounts" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','User Table',1);" />
+				<li>&nbsp;
+				<li><h3>DB Mappings</h3>
+				<li><label>First Name</label><input type="textbox" id="txtAppSQLFirst" class="textbox OFTextbox" maxlength='32' title="The existing DB field name containing the users first name" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped First Name',1);" />
+				<li><label>Last Name</label><input type="textbox" id="txtAppSQLLast" class="textbox OFTextbox" maxlength='32' title="The existing DB field name containing the users last name" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Last Name',1);" />
+				<li><label>Alias</label><input type="textbox" id="txtAppSQLAlias" class="textbox OFTextbox" maxlength='32' title="The existing DB field name containing the users alias" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Alias',1);" />
+				<li><label>Username</label><input type="textbox" id="txtAppSQLUsername" class="textbox OFTextbox" maxlength='32' title="The existing DB field name containing the users username" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Username',1);" />
+				<li><label>Email</label><input type="textbox" id="txtAppSQLEmail" class="textbox OFTextbox" maxlength='32' title="The existing DB field name containing the users email address" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped Email',1);" />
+				<li><label>User ID</label><input type="textbox" id="txtAppSQLUID" class="textbox OFTextbox" maxlength='32' title="The existing DB field name containing the user account primary key" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped UID',1);" />
+				<li><label>Session ID</label><input type="textbox" id="txtAppSQLSID" class="textbox OFTextbox" maxlength='32' title="The existing DB field name containing the user session id(s)" onBlur="validate(this,null,'[^a-zA-Z0-9_\-]','Mapped SID',1);" />
+				<li>&nbsp;
+				<li><h3>Admin Accounts</h3>
+				<li><label>Admin Users</label><select id='lstMatches' size='10' class='listbox matches' onClick="selectMatch('hidAppAdminUser','txtAppAdminUser','lstMatches','');"></select><input type='hidden' id='hidAppAdminUser' value='0' /><input type="textbox" id="txtAppAdminUser" class="textbox OFTextbox" maxlength='32' onClick="document.getElementById('lstMatches').style.display='none';" onKeyUp="if(event.keyCode==8 && this.value==''){clearAdminUser(); return true;} else if(document.getElementById('hidAppAdminUser').value=='0' && validate(this,event,'![=<>;]','',0)){search4Results('r',gbl_uriProject+'/code/_search.php','action=search&target=Accounts&key=username','txtAppAdminUser','lstMatches',0);}" onBlur="validate(this,null,'![=<>;]','Admin User',1);" />
+				<li><span><input type="button" id="btnAdminUsersAdd" value="+" class="button OEButton" title="Add" onClick="addAdmin('req');" /><input type="button" id="btnAdminUsersDel" value="-" class="button OEButton space" title="Delete" onClick="delAdmin('req');" /></span><select name="cmbAppAdminUsers" id="cmbAppAdminUsers" size="10" class="combobox OFCombobox"></select>
+				<li>&nbsp;
+			</ul>
+		</form>
+
+		<form action="" id="formProjects">
+			<ul id="ulProjects" class='ulCol'>
+				<li><span><input type="button" id="btnProjectsAdd" value="+" class="button OEButton" title="Add" onClick="addProject('req');" /><input type="button" id="btnProjectsDel" value="-" class="button OEButton space" title="Delete" onClick="delProject('req');" /></span><h3>Projects</h3>
+			</ul>
+		</form>
+
+		<form action="" id="formExtensions">
+			<ul id="ulExtensions" class='ulCol'>
+				<li><span><input type="button" id="btnExtensionsAdd" value="+" class="button OEButton" title="Add" onClick="addExtensions('req');" /><input type="button" id="btnExtensionsDel" value="-" class="button OEButton space" title="Delete" onClick="delExtensions('req');" /></span><h3>Extensions</h3>
+			</ul>
+		</form>
+	</div>
+
